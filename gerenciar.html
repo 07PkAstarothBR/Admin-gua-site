@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Erro 404 - Página não encontrada</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    font-family: 'Poppins', -apple-system, sans-serif;
+    background: linear-gradient(135deg, #0b2a3a, #062033);
+    color: #fff;
+    min-height: 100vh;
+    padding: 12px;
+  }
+
+  /* TELA DE LOGIN (404 FAKE) */
+  .login-screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    text-align: center;
+  }
+
+  .login-screen h1 {
+    font-size: 72px;
+    color: #e74c3c;
+    margin-bottom: 10px;
+  }
+
+  .login-screen h2 {
+    font-size: 24px;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .login-screen p {
+    color: #cfeff6;
+    margin-bottom: 30px;
+  }
+
+  .login-box {
+    background: rgba(255,255,255,0.05);
+    padding: 30px;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 350px;
+    display: none; /* Escondido por padrão */
+  }
+
+  .login-box.mostrar {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .login-box input {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    border: none;
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 15px;
+  }
+
+  .login-box input::placeholder {
+    color: rgba(255,255,255,0.5);
+  }
+
+  .login-box button {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    background: #007aff;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .login-box button:active {
+    background: #0056b3;
+  }
+
+  .btn-secreto {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    cursor: default;
+  }
+
+  /* PAINEL ADMIN */
+  .admin-screen {
+    display: none;
+  }
+
+  .admin-screen.mostrar {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 20px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #00e0ff;
+  }
+
+  .btn-sair {
+    padding: 8px 16px;
+    background: #e74c3c;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: rgba(255,255,255,0.05);
+    padding: 15px;
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .stat-card .number {
+    font-size: 28px;
+    font-weight: 800;
+    color: #00e0ff;
+  }
+
+  .stat-card .label {
+    font-size: 12px;
+    color: #cfeff6;
+    margin-top: 5px;
+  }
+
+  .stat-card.pendente .number { color: #f39c12; }
+  .stat-card.pago .number { color: #00b894; }
+  .stat-card.entregue .number { color: #3498db; }
+
+  .btn-atualizar {
+    width: 100%;
+    padding: 14px;
+    background: #007aff;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 20px;
+  }
+
+  .btn-atualizar:active { background: #0056b3; }
+
+  .filtros {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 15px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+  }
+
+  .filtro {
+    padding: 8px 16px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .filtro.ativo {
+    background: #007aff;
+    border-color: #007aff;
+  }
+
+  .pedidos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pedido-card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    padding: 15px;
+    animation: fadeIn 0.3s ease;
+    border-left: 4px solid;
+  }
+
+  .pedido-card.pendente { border-left-color: #f39c12; }
+  .pedido-card.pago { border-left-color: #00b894; }
+  .pedido-card.entregue { border-left-color: #3498db; }
+
+  .pedido-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .pedido-codigo {
+    font-size: 18px;
+    font-weight: 800;
+    color: #00e0ff;
+  }
+
+  .pedido-status {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .pedido-status.pendente { background: rgba(243, 156, 18, 0.2); color: #f39c12; }
+  .pedido-status.pago { background: rgba(0, 184, 148, 0.2); color: #00b894; }
+  .pedido-status.entregue { background: rgba(52, 152, 219, 0.2); color: #3498db; }
+
+  .pedido-info {
+    font-size: 14px;
+    color: #dff9ff;
+    line-height: 1.6;
+  }
+
+  .pedido-info p { margin: 4px 0; }
+
+  .pedido-valor {
+    font-size: 20px;
+    font-weight: 800;
+    color: #00b894;
+    margin: 10px 0;
+  }
+
+  .pedido-acoes {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .btn-acao {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-pago { background: #00b894; color: #fff; }
+  .btn-entregue { background: #3498db; color: #fff; }
+  .btn-pendente { background: #f39c12; color: #fff; }
+
+  .vazio {
+    text-align: center;
+    padding: 40px 20px;
+    color: #cfeff6;
+  }
+
+  #loading {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(255,255,255,0.2);
+    border-top-color: #00b894;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  #loading p {
+    color: #fff;
+    margin-top: 15px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- TELA FAKE 404 / LOGIN -->
+  <div class="login-screen" id="loginScreen">
+    <h1>404</h1>
+    <h2>Página não encontrada</h2>
+    <p>Oops! A página que você procura não existe.</p>
+    
+    <div class="login-box" id="loginBox">
+      <input type="text" id="usuario" placeholder="Usuário" autocomplete="off">
+      <input type="password" id="senha" placeholder="Senha">
+      <button onclick="fazerLogin()">Entrar</button>
+    </div>
+  </div>
+
+  <!-- Botão secreto invisível no canto -->
+  <button class="btn-secreto" onclick="mostrarLogin()"></button>
+
+  <!-- PAINEL ADMIN -->
+  <div class="admin-screen" id="adminScreen">
+    <div class="header">
+      <h1>📋 Painel de Pedidos</h1>
+      <button class="btn-sair" onclick="sair()">Sair</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card pendente">
+        <div class="number" id="totalPendentes">0</div>
+        <div class="label">Pendentes</div>
+      </div>
+      <div class="stat-card pago">
+        <div class="number" id="totalPagos">0</div>
+        <div class="label">Pagos</div>
+      </div>
+      <div class="stat-card entregue">
+        <div class="number" id="totalEntregues">0</div>
+        <div class="label">Entregues</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="totalPedidos">0</div>
+        <div class="label">Total</div>
+      </div>
+    </div>
+
+    <button class="btn-atualizar" onclick="carregarPedidos()">🔄 Atualizar Pedidos</button>
+
+    <div class="filtros">
+      <button class="filtro ativo" onclick="filtrar('todos', this)">Todos</button>
+      <button class="filtro" onclick="filtrar('pendente', this)">Pendentes</button>
+      <button class="filtro" onclick="filtrar('pago', this)">Pagos</button>
+      <button class="filtro" onclick="filtrar('entregue', this)">Entregues</button>
+    </div>
+
+    <div class="pedidos-lista" id="pedidosLista">
+      <div class="vazio">
+        <p>Carregando...</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading">
+    <div class="spinner"></div>
+    <p>Processando...</p>
+  </div>
+
+<script>
+  // ============================================
+  // CONFIGURAÇÃO - ALTERE AQUI SEU LOGIN
+  // ============================================
+  var USUARIO_CORRETO = "admin";
+  var SENHA_CORRETA = "agua2024";
+  
+  // ============================================
+  // SUPABASE
+  // ============================================
+  var supabaseClient = null;
+  var todosPedidos = [];
+  var filtroAtual = 'todos';
+
+  // Inicializa
+  document.addEventListener('DOMContentLoaded', function() {
+    // Verifica se já está logado
+    if (localStorage.getItem('adminLogado') === 'true') {
+      mostrarAdmin();
+    }
+
+    // Conecta Supabase
+    var tentativas = 0;
+    function conectar() {
+      tentativas++;
+      if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
+        try {
+          supabaseClient = window.supabase.createClient(
+            "https://ttqetzagmjsjiibchsqo.supabase.co",
+            "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0cWV0emFnbWpzamlpYmNoc3FvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE1MjEwNTEsImV4cCI6MjA4NzA5NzA1MX0.gwxFQHWMMeSpniFlPUKiQCx4UDWitKwx6bM22VcYArk"
+          );
+          console.log('✅ Supabase OK');
+          if (localStorage.getItem('adminLogado') === 'true') {
+            carregarPedidos();
+          }
+        } catch (e) {
+          console.error('Erro:', e);
+        }
+      } else if (tentativas < 50) {
+        setTimeout(conectar, 100);
+      }
+    }
+    conectar();
+  });
+
+  // ============================================
+  // LOGIN
+  // ============================================
+  function mostrarLogin() {
+    document.getElementById('loginBox').classList.add('mostrar');
+  }
+
+  function fazerLogin() {
+    var usuario = document.getElementById('usuario').value;
+    var senha = document.getElementById('senha').value;
+
+    if (usuario === USUARIO_CORRETO && senha === SENHA_CORRETA) {
+      localStorage.setItem('adminLogado', 'true');
+      mostrarAdmin();
+      carregarPedidos();
+    } else {
+      alert('❌ Usuário ou senha incorretos!');
+      document.getElementById('senha').value = '';
+    }
+  }
+
+  function mostrarAdmin() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.querySelector('.btn-secreto').style.display = 'none';
+    document.getElementById('adminScreen').classList.add('mostrar');
+  }
+
+  function sair() {
+    localStorage.removeItem('adminLogado');
+    location.reload();
+  }
+
+  // ============================================
+  // CARREGAR PEDIDOS
+  // ============================================
+  function carregarPedidos() {
+    if (!supabaseClient) {
+      alert('Supabase não conectado');
+      return;
+    }
+
+    mostrarLoading();
+
+    supabaseClient
+      .from('pedidos')
+      .select('*')
+      .order('criado_em', { ascending: false })
+      .then(function(result) {
+        esconderLoading();
+
+        if (result.error) {
+          alert('Erro: ' + result.error.message);
+          return;
+        }
+
+        todosPedidos = result.data || [];
+        atualizarStats();
+        renderizarPedidos();
+      })
+      .catch(function(err) {
+        esconderLoading();
+        alert('Erro: ' + err.message);
+      });
+  }
+
+  function atualizarStats() {
+    var pendentes = todosPedidos.filter(function(p) { return p.status === 'pendente'; }).length;
+    var pagos = todosPedidos.filter(function(p) { return p.status === 'pago'; }).length;
+    var entregues = todosPedidos.filter(function(p) { return p.status === 'entregue'; }).length;
+
+    document.getElementById('totalPendentes').innerText = pendentes;
+    document.getElementById('totalPagos').innerText = pagos;
+    document.getElementById('totalEntregues').innerText = entregues;
+    document.getElementById('totalPedidos').innerText = todosPedidos.length;
+  }
+
+  function renderizarPedidos() {
+    var lista = document.getElementById('pedidosLista');
+    var pedidosFiltrados = filtroAtual === 'todos' 
+      ? todosPedidos 
+      : todosPedidos.filter(function(p) { return p.status === filtroAtual; });
+
+    if (pedidosFiltrados.length === 0) {
+      lista.innerHTML = '<div class="vazio"><p>Nenhum pedido encontrado</p></div>';
+      return;
+    }
+
+    lista.innerHTML = pedidosFiltrados.map(function(pedido) {
+      var data = new Date(pedido.criado_em).toLocaleString('pt-BR');
+      var pagamento = { 'pix': 'PIX', 'debito': 'Débito', 'credito': 'Crédito' }[pedido.forma_pagamento] || pedido.forma_pagamento;
+      
+      var botoes = '';
+      if (pedido.status === 'pendente') {
+        botoes = '<button class="btn-acao btn-pago" onclick="atualizarStatus(' + pedido.id + ', \'pago\')">✓ Marcar Pago</button>';
+      } else if (pedido.status === 'pago') {
+        botoes = '<button class="btn-acao btn-entregue" onclick="atualizarStatus(' + pedido.id + ', \'entregue\')">🚚 Marcar Entregue</button>';
+      } else {
+        botoes = '<button class="btn-acao btn-pendente" onclick="atualizarStatus(' + pedido.id + ', \'pendente\')">↩ Voltar</button>';
+      }
+
+      return '<div class="pedido-card ' + pedido.status + '">' +
+        '<div class="pedido-header">' +
+          '<div class="pedido-codigo">#' + pedido.codigo_pedido + '</div>' +
+          '<div class="pedido-status ' + pedido.status + '">' + pedido.status + '</div>' +
+        '</div>' +
+        '<div class="pedido-info">' +
+          '<p><strong>Produto:</strong> ' + pedido.produto + '</p>' +
+          '<p><strong>Qtd:</strong> ' + pedido.quantidade + '</p>' +
+          '<p><strong>Pagamento:</strong> ' + pagamento + '</p>' +
+          '<p><strong>Data:</strong> ' + data + '</p>' +
+        '</div>' +
+        '<div class="pedido-valor">R$ ' + parseFloat(pedido.valor_total).toFixed(2).replace('.', ',') + '</div>' +
+        '<div class="pedido-acoes">' + botoes + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function filtrar(status, btn) {
+    filtroAtual = status;
+    document.querySelectorAll('.filtro').forEach(function(b) { b.classList.remove('ativo'); });
+    btn.classList.add('ativo');
+    renderizarPedidos();
+  }
+
+  function atualizarStatus(id, novoStatus) {
+    if (!supabaseClient) return;
+
+    var msgs = { 'pago': 'Marcar como PAGO?', 'entregue': 'Marcar como ENTREGUE?', 'pendente': 'Voltar para PENDENTE?' };
+    if (!confirm(msgs[novoStatus])) return;
+
+    mostrarLoading();
+
+    supabaseClient
+      .from('pedidos')
+      .update({ status: novoStatus, atualizado_em: new Date().toISOString() })
+      .eq('id', id)
+      .then(function(result) {
+        esconderLoading();
+        if (result.error) {
+          alert('Erro: ' + result.error.message);
+        } else {
+          alert('✅ Status atualizado!');
+          carregarPedidos();
+        }
+      })
+      .catch(function(err) {
+        esconderLoading();
+        alert('Erro: ' + err.message);
+      });
+  }
+
+  function mostrarLoading() {
+    document.getElementById('loading').style.display = 'flex';
+  }
+
+  function esconderLoading() {
+    document.getElementById('loading').style.display = 'none';
+  }
+</script>
+</body>
+</html>
+
