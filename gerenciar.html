@@ -95,12 +95,23 @@
     position: fixed;
     bottom: 20px;
     right: 20px;
-    width: 50px;
-    height: 50px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     border: none;
-    background: transparent;
-    cursor: default;
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.3);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .dica-login {
+    margin-top: 20px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.2);
   }
 
   /* PAINEL ADMIN */
@@ -328,7 +339,7 @@
 
   <!-- TELA FAKE 404 / LOGIN -->
   <div class="login-screen" id="loginScreen">
-    <h1>404</h1>
+    <h1 onclick="mostrarLogin()" style="cursor:pointer;">404</h1>
     <h2>Página não encontrada</h2>
     <p>Oops! A página que você procura não existe.</p>
     
@@ -337,10 +348,12 @@
       <input type="password" id="senha" placeholder="Senha">
       <button onclick="fazerLogin()">Entrar</button>
     </div>
+    
+    <p class="dica-login">Toque no "404" acima para acessar</p>
   </div>
 
-  <!-- Botão secreto invisível no canto -->
-  <button class="btn-secreto" onclick="mostrarLogin()"></button>
+  <!-- Botão secreto no canto (alternativo) -->
+  <button class="btn-secreto" onclick="mostrarLogin()">⚙️</button>
 
   <!-- PAINEL ADMIN -->
   <div class="admin-screen" id="adminScreen">
@@ -595,4 +608,3 @@
 </script>
 </body>
 </html>
-
