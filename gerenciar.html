@@ -33,6 +33,13 @@
     font-size: 100px;
     color: #e74c3c;
     font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+    padding: 20px;
+  }
+
+  .tela-404 h1:active {
+    transform: scale(0.95);
   }
 
   .tela-404 h2 {
@@ -45,37 +52,12 @@
     font-size: 14px;
   }
 
-  /* BOTÃO ENGRENAGEM */
-  .btn-engrenagem {
-    position: fixed;
-    top: 15px;
-    right: 15px;
-    width: 45px;
-    height: 45px;
-    background: rgba(255,255,255,0.15);
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 10px;
-    font-size: 24px;
-    cursor: pointer;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-  
-  .btn-engrenagem:active {
-    background: rgba(255,255,255,0.25);
-    transform: scale(0.95);
-  }
-
   /* MODAL LOGIN */
   .modal-login {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.9);
+    background: rgba(0,0,0,0.95);
     z-index: 200;
     justify-content: center;
     align-items: center;
@@ -98,6 +80,7 @@
     text-align: center;
     margin-bottom: 20px;
     color: #00e0ff;
+    font-size: 20px;
   }
 
   .login-box input {
@@ -106,7 +89,7 @@
     margin-bottom: 12px;
     border-radius: 10px;
     border: none;
-    background: rgba(0,0,0,0.3);
+    background: rgba(0,0,0,0.5);
     color: #fff;
     font-size: 16px;
   }
@@ -123,17 +106,15 @@
     margin-top: 10px;
   }
 
-  .btn-fechar {
+  .btn-cancelar {
     background: transparent !important;
     color: #aef0ff !important;
-    margin-top: 10px;
   }
 
-  /* PAINEL ADMIN */
+  /* PAINEL */
   .painel {
     display: none;
     padding: 15px;
-    padding-top: 70px;
   }
 
   .painel.mostrar {
@@ -145,6 +126,7 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
+    padding-top: 10px;
   }
 
   .painel-header h1 {
@@ -305,31 +287,28 @@
 </head>
 <body>
 
-  <!-- BOTÃO ENGRENAGEM -->
-  <div class="btn-engrenagem" id="btnEngrenagem">⚙️</div>
-
   <!-- TELA 404 -->
   <div class="tela-404" id="tela404">
-    <h1>404</h1>
+    <h1 id="click404">404</h1>
     <h2>Página não encontrada</h2>
-    <p>A página que você procura não existe.</p>
+    <p>Toque no "404" acima para acessar o painel</p>
   </div>
 
   <!-- MODAL LOGIN -->
   <div class="modal-login" id="modalLogin">
     <div class="login-box">
-      <h3>🔐 Acesso Restrito</h3>
-      <input type="text" id="usuario" placeholder="Usuário">
+      <h3>🔐 Login Administrativo</h3>
+      <input type="text" id="usuario" placeholder="Usuário" autocomplete="off">
       <input type="password" id="senha" placeholder="Senha">
       <button onclick="entrar()">Entrar</button>
-      <button class="btn-fechar" onclick="fecharLogin()">Cancelar</button>
+      <button class="btn-cancelar" onclick="fecharLogin()">Voltar</button>
     </div>
   </div>
 
   <!-- PAINEL ADMIN -->
   <div class="painel" id="painel">
     <div class="painel-header">
-      <h1>📋 Pedidos</h1>
+      <h1>📋 Painel de Pedidos</h1>
       <button class="btn-sair" onclick="sair()">Sair</button>
     </div>
 
@@ -352,7 +331,7 @@
       </div>
     </div>
 
-    <button class="btn-atualizar" onclick="carregar()">🔄 Atualizar</button>
+    <button class="btn-atualizar" onclick="carregar()">🔄 Atualizar Pedidos</button>
 
     <div class="filtros">
       <button class="filtro ativo" onclick="filtro('todos', this)">Todos</button>
@@ -372,63 +351,60 @@
 
 <script>
   // ============================================
-  // CONFIGURAÇÃO DE LOGIN
+  // LOGIN CONFIG
   // ============================================
-  var USER_CORRETO = "gerenciamento do site";
-  var PASS_CORRETA = "22331910ll26235493ll@";
+  var USER = "gerenciamento do site";
+  var PASS = "22331910ll26235493ll@";
 
   // ============================================
   // SUPABASE
   // ============================================
-  var supabaseClient = null;
-  var todosPedidos = [];
+  var sb = null;
+  var pedidos = [];
   var filtroAtual = 'todos';
 
-  // Conectar ao carregar
   document.addEventListener('DOMContentLoaded', function() {
-    var tenta = 0;
+    // Conectar Supabase
+    var t = 0;
     function conectar() {
-      tenta++;
+      t++;
       if (typeof supabase !== 'undefined' && supabase.createClient) {
         try {
-          supabaseClient = supabase.createClient(
+          sb = supabase.createClient(
             "https://ttqetzagmjsjiibchsqo.supabase.co",
             "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0cWV0emFnbWpzamlpYmNoc3FvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE1MjEwNTEsImV4cCI6MjA4NzA5NzA1MX0.gwxFQHWMMeSpniFlPUKiQCx4UDWitKwx6bM22VcYArk"
           );
-          console.log('✅ Supabase OK');
-        } catch(e) { console.error(e); }
-      } else if (tenta < 50) {
+          console.log('Supabase OK');
+        } catch(e) {}
+      } else if (t < 50) {
         setTimeout(conectar, 100);
       }
     }
     conectar();
 
-    // Botão engrenagem - click e touch para mobile
-    var btn = document.getElementById('btnEngrenagem');
-    if (btn) {
-      btn.addEventListener('click', function(e) {
+    // Clique no 404
+    var el404 = document.getElementById('click404');
+    if (el404) {
+      el404.addEventListener('click', function(e) {
         e.preventDefault();
-        e.stopPropagation();
         abrirLogin();
       });
-      btn.addEventListener('touchstart', function(e) {
+      el404.addEventListener('touchstart', function(e) {
         e.preventDefault();
         abrirLogin();
       });
     }
 
-    // Verifica se já logado
-    if (localStorage.getItem('logado') === 'sim') {
+    // Verifica login
+    if (localStorage.getItem('admin') === 'ok') {
       mostrarPainel();
       carregar();
     }
   });
 
-  // ============================================
-  // LOGIN
-  // ============================================
   function abrirLogin() {
     document.getElementById('modalLogin').classList.add('mostrar');
+    document.getElementById('usuario').focus();
   }
 
   function fecharLogin() {
@@ -441,8 +417,8 @@
     var u = document.getElementById('usuario').value.trim();
     var s = document.getElementById('senha').value.trim();
 
-    if (u === USER_CORRETO && s === PASS_CORRETA) {
-      localStorage.setItem('logado', 'sim');
+    if (u === USER && s === PASS) {
+      localStorage.setItem('admin', 'ok');
       fecharLogin();
       mostrarPainel();
       carregar();
@@ -454,39 +430,33 @@
 
   function mostrarPainel() {
     document.getElementById('tela404').style.display = 'none';
-    document.querySelector('.btn-engrenagem').style.display = 'none';
     document.getElementById('painel').classList.add('mostrar');
   }
 
   function sair() {
-    localStorage.removeItem('logado');
+    localStorage.removeItem('admin');
     location.reload();
   }
 
   // ============================================
-  // CARREGAR PEDIDOS
+  // PEDIDOS
   // ============================================
   function carregar() {
-    if (!supabaseClient) {
-      alert('Aguarde, conectando...');
+    if (!sb) {
+      alert('Conectando... aguarde');
       return;
     }
 
     document.getElementById('loading').classList.add('mostrar');
 
-    supabaseClient
-      .from('pedidos')
-      .select('*')
-      .order('criado_em', { ascending: false })
+    sb.from('pedidos').select('*').order('criado_em', { ascending: false })
       .then(function(res) {
         document.getElementById('loading').classList.remove('mostrar');
-
         if (res.error) {
           alert('Erro: ' + res.error.message);
           return;
         }
-
-        todosPedidos = res.data || [];
+        pedidos = res.data || [];
         atualizarStats();
         renderizar();
       })
@@ -497,21 +467,21 @@
   }
 
   function atualizarStats() {
-    var p = todosPedidos.filter(function(x){ return x.status === 'pendente'; }).length;
-    var pg = todosPedidos.filter(function(x){ return x.status === 'pago'; }).length;
-    var e = todosPedidos.filter(function(x){ return x.status === 'entregue'; }).length;
+    var p = pedidos.filter(function(x){ return x.status === 'pendente'; }).length;
+    var pg = pedidos.filter(function(x){ return x.status === 'pago'; }).length;
+    var e = pedidos.filter(function(x){ return x.status === 'entregue'; }).length;
 
     document.getElementById('stPendente').innerText = p;
     document.getElementById('stPago').innerText = pg;
     document.getElementById('stEntregue').innerText = e;
-    document.getElementById('stTotal').innerText = todosPedidos.length;
+    document.getElementById('stTotal').innerText = pedidos.length;
   }
 
   function renderizar() {
     var lista = document.getElementById('listaPedidos');
     var filtrados = filtroAtual === 'todos' 
-      ? todosPedidos 
-      : todosPedidos.filter(function(x){ return x.status === filtroAtual; });
+      ? pedidos 
+      : pedidos.filter(function(x){ return x.status === filtroAtual; });
 
     if (filtrados.length === 0) {
       lista.innerHTML = '<p style="text-align:center;color:#cfeff6;padding:30px;">Nenhum pedido</p>';
@@ -547,6 +517,34 @@
   function filtro(status, btn) {
     filtroAtual = status;
     document.querySelectorAll('.filtro').forEach(function(b){ b.classList.remove('ativo'); });
+    btn.classList.add('ativo');
+    renderizar();
+  }
+
+  function mudarStatus(id, novo) {
+    var msgs = { 'pago': 'Marcar como PAGO?', 'entregue': 'Marcar como ENTREGUE?', 'pendente': 'Voltar para PENDENTE?' };
+    if (!confirm(msgs[novo])) return;
+
+    document.getElementById('loading').classList.add('mostrar');
+
+    sb.from('pedidos').update({ status: novo, atualizado_em: new Date().toISOString() }).eq('id', id)
+      .then(function(res) {
+        document.getElementById('loading').classList.remove('mostrar');
+        if (res.error) {
+          alert('Erro: ' + res.error.message);
+        } else {
+          carregar();
+        }
+      })
+      .catch(function(err) {
+        document.getElementById('loading').classList.remove('mostrar');
+        alert('Erro: ' + err.message);
+      });
+  }
+</script>
+</body>
+</html>
+function(b){ b.classList.remove('ativo'); });
     btn.classList.add('ativo');
     renderizar();
   }
